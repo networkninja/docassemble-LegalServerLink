@@ -71,7 +71,6 @@ setup(
     install_requires=[
         "requests>=2.31.0",
         "pycountry>=22.3.5",
-        "docassemble.webapp>=1.4.54",
         "defusedxml>=0.7.1",
     ],
     zip_safe=False,
