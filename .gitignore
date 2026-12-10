@@ -28,3 +28,5 @@ run_test.py
 docassemble/base
 .coverage
 test_LSinterviews.py
+__pycache__/
+*.py[cod]

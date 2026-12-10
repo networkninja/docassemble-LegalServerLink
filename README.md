@@ -1,5 +1,9 @@
 # LegalServer and Docassemble Link
 
+**New to this integration?** Start with the [plain-language setup outline](SETUP-GUIDE.md)
+for the combined LegalServer and Docassemble steps, including changes needed to
+your own interview repositories.
+
 This Docassemble package links [LegalServer](https://www.legalserver.org) with a
 Docassemble Server, allowing Docassemble developers to:
 

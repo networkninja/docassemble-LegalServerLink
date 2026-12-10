@@ -41,6 +41,16 @@ Format:
 ### Security
 - 
 -->
+## [1.2.8]
+
+### Fixed
+
+* Add compatibility for Docassemble 1.10.x imports in `LSinterviews` with
+fallbacks for Docassemble 1.9.x.
+* Remove `docassemble.webapp` from packaging dependencies to avoid pip
+resolver downgrades on live Docassemble servers.
+* Fix mypy type error in `populate_contact_data` when handling error attributes.
+
 ## [1.2.7]
 
 ### Added

@@ -58,7 +58,7 @@ def find_package_data(
 
 setup(
     name="docassemble.LegalServerLink",
-    version="1.2.7",
+    version="1.2.8",
     description=("A docassemble extension linking LegalServer and Docassemble."),
     long_description="# LegalServer and Docassemble Link",
     long_description_content_type="text/markdown",
@@ -71,7 +71,6 @@ setup(
     install_requires=[
         "requests>=2.31.0",
         "pycountry>=22.3.5",
-        "docassemble.webapp>=1.4.54",
         "defusedxml>=0.7.1",
     ],
     zip_safe=False,

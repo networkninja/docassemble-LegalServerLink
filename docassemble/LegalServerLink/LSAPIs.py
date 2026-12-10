@@ -230,7 +230,14 @@ def check_legalserver_token(*, legalserver_site: str) -> Dict:
         # no expiration so return false
         return {"error": "no bearer token expiration for site available"}
     else:
-        if date_difference(starting=apikey.get("expiration"), ending=current_datetime()).days > 0:  # type: ignore
+        if (
+            date_difference(
+                starting=apikey.get("expiration"),
+                ending=current_datetime(),
+                timezone="UTC",
+            ).days
+            > 0
+        ):
             log("Bearer Token for " + legalserver_site + " has expired.")
             return {"error": "bearer token expired"}
     return {"no_error": "valid token"}
@@ -990,7 +997,14 @@ def get_legalserver_token(*, legalserver_site: str) -> Dict[str, str]:
     if apikey.get("expiration") is None:
         raise Exception(f"No token expiration date for {legalserver_site}")
     else:
-        if date_difference(starting=apikey.get("expiration"), ending=current_datetime()).days > 0:  # type: ignore
+        if (
+            date_difference(
+                starting=apikey.get("expiration"),
+                ending=current_datetime(),
+                timezone="UTC",
+            ).days
+            > 0
+        ):
             raise Exception(f"Bearer token for {legalserver_site} has expired")
     return {"Authorization": "Bearer " + str(apikey["bearer"])}
 
@@ -3261,9 +3275,12 @@ def populate_contact_data(*, contact: Individual, contact_data: dict) -> Individ
 
     except Exception as e:
         log(f"Error in populate_contact_data: {str(e)}")
-        if isinstance(contact, dict | Individual | DAObject):
+        if isinstance(contact, (Individual, DAObject)):
             contact.has_error = True
             contact.error_message = str(e)
+        elif isinstance(contact, dict):
+            contact["has_error"] = True
+            contact["error_message"] = str(e)
 
     return contact
 
@@ -3603,7 +3620,7 @@ def populate_first_pro_bono_assignment(
     Returns:
         The supplied Individual object.
     """
-    if not defined("assignment_list.gathered"):
+    if not getattr(assignment_list, "gathered", False):
         assignment_list = populate_assignments(
             assignment_list=assignment_list,
             legalserver_data=legalserver_data,
@@ -3895,7 +3912,7 @@ def populate_latest_pro_bono_assignment(
     Returns:
         The supplied Individual object.
     """
-    if not defined("assignment_list.gathered"):
+    if not getattr(assignment_list, "gathered", False):
         assignment_list = populate_assignments(
             assignment_list=assignment_list,
             legalserver_data=legalserver_data,
@@ -4552,7 +4569,7 @@ def populate_primary_assignment(
     Returns:
         The supplied Individual object.
     """
-    if not defined("assignment_list.gathered"):
+    if not getattr(assignment_list, "gathered", False):
         assignment_list = populate_assignments(
             assignment_list=assignment_list,
             legalserver_data=legalserver_data,
@@ -4604,7 +4621,7 @@ def populate_pro_bono_assignments(
         The supplied DAList of Individuals.
     """
     pro_bono_list = []
-    if not defined("assignment_list.gathered"):
+    if not getattr(assignment_list, "gathered", False):
         assignment_list = populate_assignments(
             assignment_list=assignment_list,
             legalserver_data=legalserver_data,
