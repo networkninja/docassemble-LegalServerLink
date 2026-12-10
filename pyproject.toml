@@ -1,8 +1,30 @@
+[project]
+name = "docassemble.LegalServerLink"
+version = "1.2.8"
+description = "A docassemble extension linking LegalServer and Docassemble."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Network Ninja, Inc.", email = "support@legalserver.org" },
+]
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "pycountry>=22.3.5",
+    "defusedxml>=0.7.1",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [tool.mypy]
-# global options
-exclude = '''(?x)(
+exclude = '''
+(?x)(
     ^setup.py$
-  )'''
+  | ^docassemble/base/
+)
+'''
 
 # per-module options:
 [[tool.mypy.overrides]]

@@ -2,8 +2,17 @@
 from flask import request, jsonify
 from flask_cors import cross_origin
 from docassemble.base.util import get_config
-from docassemble.webapp.app_object import app, csrf
-from docassemble.webapp.server import api_verify, jsonify_with_status
+
+try:
+    from docassemble.webapp.app_object import app, csrf  # type: ignore
+except ImportError:  # docassemble 1.10.x
+    from docassemble.webapp.app_object import flaskapp as app  # type: ignore
+    from docassemble.webapp.extensions import csrf  # type: ignore
+try:
+    from docassemble.webapp.server import api_verify, jsonify_with_status  # type: ignore
+except ImportError:  # docassemble 1.10.x
+    from docassemble.webapp.api.helpers import api_verify  # type: ignore
+    from docassemble.webapp.utils.helpers import jsonify_with_status  # type: ignore
 
 
 @app.route("/lsinterviews", methods=["GET"])
@@ -41,25 +50,23 @@ def ls_interviews():
                 {"error": "Legalserver configuration not found."}, 404
             )
         interview_data = legalserver_config.get("interviews", [])
-    except Exception as e:
-        return jsonify_with_status(
-            {
-                "error": "An unexpected error occurred during role verification.",
-                "details": str(e),
-            },
-            500,
-        )
 
-    if not isinstance(interview_data, list):
-        return jsonify_with_status(
-            {"error": "Invalid interview list data format."}, 400
-        )
-    else:
+        if not isinstance(interview_data, list):
+            return jsonify_with_status(
+                {"error": "Invalid interview list data format."}, 400
+            )
+
+        valid_interviews = []
         for item in interview_data:
+            if not isinstance(item, dict) or not item.get("interview"):
+                continue
             item.setdefault("external", False)
             item.setdefault("sites", [])
             item.setdefault("name", "No Name")
-            if item.get("interview") is None:
-                interview_data.remove(item)
+            valid_interviews.append(item)
 
-    return jsonify({"interviews": interview_data})
+        return jsonify({"interviews": valid_interviews})
+    except Exception as error:
+        return jsonify_with_status(
+            {"error": "An internal error occurred.", "details": str(error)}, 500
+        )
